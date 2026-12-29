@@ -29,6 +29,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- `validate` says when it skips the crosswalk check because there are no provisions (#316).
 - `regllm build` rejects source options given without `--source` instead of ignoring them (#315).
 - RecordIndex raises instead of picking the first record when a prompt matches records with different answers (#317).
 - `regllm build --records-from` rejects `--llm-model`, `--llm-max-failures` and `--closed-book` instead of silently ignoring them (#310).

@@ -620,12 +620,18 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         for f in fails:
             print(f"FAIL {record.id} [{f.check}] {f.detail}", file=sys.stderr)
     cw_path = args.crosswalk or path.parent / CROSSWALK_FILE
-    if args.crosswalk and not cw_path.is_file():
+    has_crosswalk = cw_path.is_file()
+    if args.crosswalk and not has_crosswalk:
         raise RegllmError(f"crosswalk file not found: {cw_path}")
     if args.crosswalk and not provisions:
         raise RegllmError("--crosswalk needs provisions: pass --provisions")
     stale_links: list[str] = []
-    if cw_path.is_file() and provisions:
+    if has_crosswalk and not provisions:
+        print(
+            f"WARN crosswalk {cw_path} not checked: no provisions (pass --provisions)",
+            file=sys.stderr,
+        )
+    elif has_crosswalk:
         cw = load_crosswalk(cw_path)
         for msg in check_crosswalk_unhashed(cw):
             print(f"WARN crosswalk {msg}", file=sys.stderr)

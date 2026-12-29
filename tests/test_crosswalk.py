@@ -346,6 +346,30 @@ def test_build_rejects_stale_handwritten_hash(
     assert "hashed.yaml:3: stale crosswalk link" in captured.err
 
 
+def test_validate_warns_only_for_skipped_implicit_crosswalk(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out_dir = tmp_path / "out"
+    assert main(["build", str(_copy_us_and_uk_corpus(tmp_path)), "-o", str(out_dir)]) == 0
+    capsys.readouterr()
+    records_only = tmp_path / "records_only"
+    records_only.mkdir()
+    (records_only / "records.jsonl").write_bytes((out_dir / "records.jsonl").read_bytes())
+
+    assert main(["validate", str(records_only)]) == 0
+    without = capsys.readouterr()
+    assert "crosswalk" not in without.err
+
+    crosswalk = records_only / "crosswalk.json"
+    crosswalk.write_bytes(FIXTURE_CROSSWALK.read_bytes())
+    assert main(["validate", str(records_only)]) == 0
+    skipped = capsys.readouterr()
+    assert skipped.out == without.out
+    assert skipped.err.splitlines() == [
+        f"WARN crosswalk {crosswalk} not checked: no provisions (pass --provisions)"
+    ]
+
+
 def test_validate_crosswalk_requires_provisions_and_warns_unhashed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
